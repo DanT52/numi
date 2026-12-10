@@ -82,7 +82,7 @@ test("decimals has visual lessons, a complete review pool, and balanced single-a
   await import("../dist/app.js?decimal-module");
   click("filter:decimals");
   assert.equal(document.querySelectorAll('[data-action^="activity-warmup"]').length, 0);
-  for (const [id, count, visual] of [["decimals-add-subtract", 12, ".decimal-columns"], ["decimals-multiply", 6, ".decimal-columns"], ["decimals-divide", 6, ".decimal-shift"]]) {
+  for (const [id, count, visual] of [["decimals-add-subtract", 12, ".decimal-columns"], ["decimals-multiply", 6, ".decimal-columns"], ["decimals-divide", 12, ".decimal-shift"]]) {
     click(`lesson:${id}`);
     assert.ok(document.querySelector(visual));
     click("begin-practice");
@@ -94,7 +94,7 @@ test("decimals has visual lessons, a complete review pool, and balanced single-a
     click("all-lessons");
   }
   click("activity-review:decimals");
-  assert.equal(persisted().activity.deck.length, 24);
+  assert.equal(persisted().activity.deck.length, 30);
   type("#activity-answer", activityQuestion(persisted().activity).answer);
   submit("#activity-answer-form");
   assert.equal(persisted().activityScores.decimals, 1);

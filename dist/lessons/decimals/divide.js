@@ -1,7 +1,7 @@
 export default {
   id: "decimals-divide", topic: "decimals",
   title: "Dividing decimals", subtitle: "Make the divisor a whole number, then divide.",
-  minutes: 15, tool: "calculator",
+  minutes: 25, tool: "calculator",
   rule: "The dividend is the number being divided. The divisor is what you divide by. The quotient is the answer. Shift BOTH numbers right by the number of decimal places in the divisor. Divide by that whole-number divisor, carrying the dividend’s decimal point straight up into the quotient.",
   example: {
     expr: "7.875/0.25", answer: "31.5",
@@ -25,5 +25,11 @@ export default {
     ["125.4/0.6", "209", "Multiply both numbers by 10 to get 1254 ÷ 6 = 209. Keep the zero in the tens place."],
     ["3.6/(-0.08)", "-45", "Pad 3.6 to 3.60. Multiply both numbers by 100 to get 360 ÷ (−8) = −45."],
     ["0.009/0.3", "0.03", "Multiply both numbers by 10 to get 0.09 ÷ 3 = 0.03. Check that 0.03 × 0.3 = 0.009."],
+    ["18.375/0.35", "52.5", "Multiply both numbers by 100 to get 1837.5 ÷ 35. Since 35 × 52 = 1820, the remaining 17.5 gives another 0.5. The quotient is 52.5."],
+    ["-4.68/1.2", "-3.9", "Multiply both numbers by 10 to get −46.8 ÷ 12. Since 12 × 3.9 = 46.8 and the signs differ, the quotient is −3.9."],
+    ["(-0.056)/(-0.007)", "8", "Multiply both numbers by 1000 to get −56 ÷ (−7). Matching signs give a positive quotient of 8."],
+    ["9.6/0.025", "384", "Pad the dividend to 9.600. Multiply both numbers by 1000 to get 9600 ÷ 25. Since 25 × 384 = 9600, the quotient is 384."],
+    ["0.042/(-3.5)", "-0.012", "Multiply both numbers by 10 to get 0.42 ÷ (−35). Since 35 × 0.012 = 0.42, apply the negative sign to get −0.012."],
+    ["250.5/0.75", "334", "Multiply both numbers by 100 to get 25050 ÷ 75. Since 75 × 300 = 22500 and 75 × 34 = 2550, the quotient is 334."],
   ].map(([expr, answer, solution]) => ({ expr, answer, solution, hint: "Shift both numbers the same number of places until the divisor is a whole number. Then divide and check the sign.", prompt: "Divide. Give your answer as a decimal.", type: "decimal" })),
 };
