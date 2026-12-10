@@ -14,8 +14,8 @@ export function normalizeActivityScores(scores) {
     if (!Number.isSafeInteger(score) || score < 1 || score > 1000000) continue;
     if (key === "signedQuizBest" && score > 20) continue;
     if (key === "signedQuizPassed" && !savedSignedPasses.includes(score)) continue;
-    if (key === "pemdasQuizBest" && score > quizGoal) continue;
-    if (key === "pemdasQuizPassed" && score !== quizGoal) continue;
+    if (key !== "signedQuizBest" && key.endsWith("QuizBest") && score > quizGoal) continue;
+    if (key !== "signedQuizPassed" && key.endsWith("QuizPassed") && score !== quizGoal) continue;
     result[key] = score;
   }
   return result;

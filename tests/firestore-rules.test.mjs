@@ -95,6 +95,9 @@ test("Firestore isolates accounts, validates saves, and protects reset epochs", 
         signedQuizPassed: 10,
         pemdasQuizBest: 10,
         pemdasQuizPassed: 10,
+        decimalsQuizBest: 10,
+        decimalsQuizPassed: 10,
+        decimals: 4,
         integers: 17,
       },
     };
@@ -158,6 +161,20 @@ test("Firestore isolates accounts, validates saves, and protects reset epochs", 
     await assertFails(setDoc(newLedger, { ...filteredBatch, reviewMs: 240001 }));
     await assertFails(setDoc(newLedger, { ...filteredBatch, timedPemdasQuiz: 3 }));
     await assertSucceeds(setDoc(newLedger, filteredBatch));
+    const decimalLedger = doc(learnerDb, "practiceActivity", "learner_c0112233-4455-6677-8899-aabbccddeeff");
+    const decimalBatch = { ...batch, review: 1, timedReview: 1, reviewMs: 20000,
+      timedFilteredDecimalsReview: 1, filteredDecimalsReviewMs: 20000,
+      quiz: 1, timedDecimalsQuiz: 1, decimalsQuizMs: 30000,
+      decimalsQuizRuns: 1, decimalsQuizPasses: 1, timedDecimalsPasses: 1, passedDecimalsQuizMs: 30000 };
+    await assertSucceeds(setDoc(decimalLedger, decimalBatch));
+    await assertFails(setDoc(decimalLedger, { ...decimalBatch, decimalsQuizPasses: 2 }));
+    const mixedLedger = doc(learnerDb, "practiceActivity", "learner_d0112233-4455-6677-8899-aabbccddeeff");
+    await assertSucceeds(setDoc(mixedLedger, {
+      ...filteredBatch, review: 4, timedReview: 3, reviewMs: 165000,
+      timedFilteredDecimalsReview: 1, filteredDecimalsReviewMs: 20000,
+      quiz: 4, timedDecimalsQuiz: 1, decimalsQuizMs: 30000,
+      decimalsQuizRuns: 1, decimalsQuizPasses: 1, timedDecimalsPasses: 1, passedDecimalsQuizMs: 30000,
+    }));
     await assertFails(getDoc(doc(adminDb, "progress/alice")));
     const learnerSave = doc(learnerDb, "progress", "learner");
     const summaryDoc = doc(learnerDb, "practiceSummaries", "learner");

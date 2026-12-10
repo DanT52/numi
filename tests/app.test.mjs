@@ -76,6 +76,54 @@ function submit(id) {
 }
 const persisted = () => JSON.parse(stored.get("numi.progress.v1"));
 
+test("decimals has visual lessons, a complete review pool, and balanced single-attempt quizzes", async () => {
+  stored.clear();
+  mount();
+  await import("../dist/app.js?decimal-module");
+  click("filter:decimals");
+  assert.equal(document.querySelectorAll('[data-action^="activity-warmup"]').length, 0);
+  for (const [id, count, visual] of [["decimals-add-subtract", 12, ".decimal-columns"], ["decimals-multiply", 6, ".decimal-columns"], ["decimals-divide", 6, ".decimal-shift"]]) {
+    click(`lesson:${id}`);
+    assert.ok(document.querySelector(visual));
+    click("begin-practice");
+    assert.equal(document.querySelectorAll(".question-dot").length, count);
+    const lesson = lessons.find((item) => item.id === id);
+    type("#answer", lesson.problems[0].answer);
+    submit("#answer-form");
+    assert.ok(document.querySelector(".feedback.success"));
+    click("all-lessons");
+  }
+  click("activity-review:decimals");
+  assert.equal(persisted().activity.deck.length, 24);
+  type("#activity-answer", activityQuestion(persisted().activity).answer);
+  submit("#activity-answer-form");
+  assert.equal(persisted().activityScores.decimals, 1);
+  click("activity-exit");
+  click("activity-quiz:decimals");
+  submit("#quiz-start-form");
+  type("#activity-answer", "99999");
+  submit("#activity-answer-form");
+  assert.match(document.querySelector(".activity-feedback").textContent, /Quiz ended/);
+  assert.equal(document.querySelector("#activity-answer-form"), null);
+  click("activity-quiz:decimals");
+  submit("#quiz-start-form");
+  const groups = new Set();
+  for (let i = 0; i < 10; i++) {
+    const question = activityQuestion(persisted().activity);
+    groups.add(question.group);
+    type("#activity-answer", question.answer);
+    submit("#activity-answer-form");
+    if (i < 9) click("activity-next");
+  }
+  assert.equal(groups.size, 10);
+  assert.equal(persisted().activityScores.decimalsQuizPassed, 10);
+  assert.equal(document.querySelector('[data-action="open-tools"]'), null);
+  click("activity-exit");
+  mount();
+  await import("../dist/app.js?decimal-reload");
+  assert.match(document.querySelector('[data-action="activity-quiz:decimals"]').textContent, /Mastered/);
+});
+
 test("PEMDAS warmup offers shuffled choices and explains a wrong first step", async () => {
   stored.clear();
   mount();
@@ -238,7 +286,7 @@ test("review is available in each module and warmup explains sign choices", asyn
   await import("../dist/app.js?review");
   assert.equal(
     document.querySelectorAll('[data-action^="activity-review:"]').length,
-    4,
+    5,
   );
   click("activity-review:integers");
   assert.ok(document.querySelector('[data-action="open-tools"]'));
@@ -277,7 +325,7 @@ test("lesson, persistence, visual tools, and calculator user flows", async (t) =
   mount();
   await import("../dist/app.js");
   await t.test("catalog has all lessons and future curriculum", () => {
-    assert.equal(document.querySelectorAll(".topic-card").length, 4);
+    assert.equal(document.querySelectorAll(".topic-card").length, 5);
     assert.equal(
       document.querySelectorAll("#lessons-fractions .lesson-link").length,
       3,
@@ -606,7 +654,7 @@ test("lesson, persistence, visual tools, and calculator user flows", async (t) =
       assert.match(document.querySelector(".stats-grid").textContent, new RegExp(String(totalProblems)));
       assert.match(
         document.querySelector(".stats-grid").textContent,
-        /2\s*\/ 4Modules completed/,
+        /2\s*\/ 5Modules completed/,
       );
       assert.equal(
         lessons.filter(
@@ -615,7 +663,7 @@ test("lesson, persistence, visual tools, and calculator user flows", async (t) =
         lessons.length,
       );
       click("home");
-      for (const [topic, action] of [["integers", "activity-quiz"], ["pemdas", "activity-quiz:pemdas"]]) {
+      for (const [topic, action] of [["integers", "activity-quiz"], ["pemdas", "activity-quiz:pemdas"], ["decimals", "activity-quiz:decimals"]]) {
         click(`filter:${topic}`);
         click(action);
         submit("#quiz-start-form");
@@ -631,7 +679,7 @@ test("lesson, persistence, visual tools, and calculator user flows", async (t) =
       click("view:progress");
       assert.match(
         document.querySelector(".stats-grid").textContent,
-        /4\s*\/ 4Modules completed/,
+        /5\s*\/ 5Modules completed/,
       );
       click("home");
       click("filter:all");

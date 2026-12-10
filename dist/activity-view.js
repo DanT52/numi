@@ -104,7 +104,7 @@ export function activityView(run, title, scores, renderMath) {
   const summary = quiz
     ? `Correct in a row <strong>${run.streak} / ${run.deck.length}</strong>`
     : `Streak points <strong>${run.streak}</strong> <span>·</span> Best <strong>${scores?.[run.topic] || 0}</strong>`;
-  const answerTip = quiz ? (run.topic === "pemdas" ? "Enter a number, such as −4 or 3.25." : "") : answerFormat(question);
+  const answerTip = quiz ? (run.topic !== "integers" ? "Enter a number, such as −4 or 3.25." : "") : answerFormat(question);
 
   return `<section class="activity-card" aria-labelledby="activity-title">
     <div class="activity-heading">

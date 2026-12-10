@@ -39,6 +39,12 @@ export const topics = [
     icon: "grid",
     tag: "Number building blocks",
   },
+  {
+    id: "decimals", title: "Working with decimals", short: "Decimals",
+    description: "Align place values and calculate with signed decimals.",
+    quizPassKey: "decimalsQuizPassed", quizBestKey: "decimalsQuizBest",
+    color: "green", icon: "grid", tag: "Place value",
+  },
 ];
 export const upcoming = [
   {

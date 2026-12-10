@@ -84,9 +84,9 @@ test("prime products only contain prime factors", () => {
   assert.equal(isPrimeProduct("2+3"), false);
 });
 test("expanded curriculum has complete lessons and valid problems", () => {
-  const lessonCounts = { fractions: 7, integers: 6, pemdas: 3, factors: 2 };
+  const lessonCounts = { fractions: 7, integers: 6, pemdas: 3, factors: 2, decimals: 3 };
   const orderPracticeCounts = { "pemdas-1": 16, "pemdas-2": 24, "pemdas-3": 24 };
-  assert.equal(lessons.length, 18);
+  assert.equal(lessons.length, 21);
   assert.equal(new Set(lessons.map((l) => l.id)).size, lessons.length);
   for (const topic of topics)
     assert.equal(
@@ -104,7 +104,7 @@ test("expanded curriculum has complete lessons and valid problems", () => {
             ? 24
             : lesson.topic === "fractions"
               ? 12
-              : (orderPracticeCounts[lesson.id] ?? 8),
+              : (orderPracticeCounts[lesson.id] ?? (lesson.topic === "decimals" ? (lesson.id.endsWith("subtract") ? 12 : 6) : 8)),
     );
     assert.ok(lesson.example.steps.length >= 3);
     assert.ok(lesson.rule);

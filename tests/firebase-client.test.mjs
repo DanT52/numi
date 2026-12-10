@@ -118,7 +118,7 @@ test(
       const summary = await waitForSummary(uid, (item) => item.reviewBest.integers === 12);
       assert.deepEqual(summary, {
         email, revision: merged.revision, completedLessons: 0,
-        reviewBest: { fractions: 0, integers: 12, pemdas: 0, factors: 0 },
+        reviewBest: { fractions: 0, integers: 12, pemdas: 0, factors: 0, decimals: 0 },
       });
       await other.signUp("other-" + email, password, true);
       await assert.rejects(

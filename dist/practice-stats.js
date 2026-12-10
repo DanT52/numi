@@ -12,10 +12,12 @@ export function activityDay(ms = Date.now()) {
 export const quizTimingFields = {
   integers: { answers: "timedQuiz", ms: "quizMs", runs: "quizRuns", passes: "quizPasses", timedPasses: "timedPasses", passedMs: "passedQuizMs" },
   pemdas: { answers: "timedPemdasQuiz", ms: "pemdasQuizMs", runs: "pemdasQuizRuns", passes: "pemdasQuizPasses", timedPasses: "timedPemdasPasses", passedMs: "passedPemdasQuizMs" },
+  decimals: { answers: "timedDecimalsQuiz", ms: "decimalsQuizMs", runs: "decimalsQuizRuns", passes: "decimalsQuizPasses", timedPasses: "timedDecimalsPasses", passedMs: "passedDecimalsQuizMs" },
 };
 export const reviewTimingFields = {
   integers: { answers: "timedFilteredSignedReview", ms: "filteredSignedReviewMs" },
   pemdas: { answers: "timedFilteredPemdasReview", ms: "filteredPemdasReviewMs" },
+  decimals: { answers: "timedFilteredDecimalsReview", ms: "filteredDecimalsReviewMs" },
 };
 
 export const statFields = [

@@ -3,6 +3,7 @@ import { calculate, checkAnswer, pretty } from "./math.js";
 import { signedQuizGroups, signedWarmup } from "./signed-activities.js";
 import { orderWarmup } from "./pemdas-warmup.js";
 import { orderQuizGroups } from "./pemdas-quiz.js";
+import { decimalQuizGroups } from "./decimals-quiz.js";
 import { mergeActivityScores, quizGoal } from "./activity-scores.js";
 
 const warmupPools = { integers: signedWarmup, pemdas: orderWarmup };
@@ -21,6 +22,7 @@ function quizBank(groups) {
 const quizBanks = {
   integers: quizBank(signedQuizGroups),
   pemdas: quizBank(orderQuizGroups),
+  decimals: quizBank(decimalQuizGroups),
 };
 const reviewPools = Object.fromEntries(
   topics.map(({ id }) => [

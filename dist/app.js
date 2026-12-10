@@ -9,6 +9,7 @@ import { migrateLessonProgress } from "./progress-migration.js";
 import { createAccountManager } from "./account.js";
 import { adminUid, createPracticeTracker } from "./practice-stats.js";
 import { createPresenceReporter } from "./practice-presence.js";
+import { decimalExample } from "./decimal-examples.js";
 import {
   activityIsOver,
   activityQuestion,
@@ -340,7 +341,7 @@ function exampleSteps(example) {
   return example.steps
     .map((step, index) => {
       const item = typeof step === "string" ? { text: step, lines: [] } : step;
-      return `<li><span>${index + 1}</span><div class="example-step-body"><p>${esc(item.text)}</p>${(item.lines || []).map((line) => `<div class="step-equation" role="math" aria-label="${esc(line.join(" equals "))}">${line.map((expression, i) => (i ? '<span class="equation-equals">=</span>' : "") + math(expression)).join("")}</div>`).join("")}</div></li>`;
+      return `<li><span>${index + 1}</span><div class="example-step-body"><p>${esc(item.text)}</p>${decimalExample(item.visual)}${(item.lines || []).map((line) => `<div class="step-equation" role="math" aria-label="${esc(line.join(" equals "))}">${line.map((expression, i) => (i ? '<span class="equation-equals">=</span>' : "") + math(expression)).join("")}</div>`).join("")}</div></li>`;
     })
     .join("");
 }

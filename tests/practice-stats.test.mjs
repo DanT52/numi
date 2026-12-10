@@ -148,7 +148,7 @@ test("the admin summary derives completed lessons and review records from a save
   };
   assert.deepEqual(practiceSummary(email, save), {
     email, revision: 7, completedLessons: 1,
-    reviewBest: { fractions: 17, integers: 6, pemdas: 0, factors: 0 },
+    reviewBest: { fractions: 17, integers: 6, pemdas: 0, factors: 0, decimals: 0 },
   });
   assert.equal(practiceSummary(email, { ...save, data: {} }).completedLessons, 0);
 });
