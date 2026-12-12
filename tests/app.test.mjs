@@ -94,7 +94,7 @@ test("decimals has visual lessons, a complete review pool, and balanced single-a
     click("all-lessons");
   }
   click("activity-review:decimals");
-  assert.equal(persisted().activity.deck.length, 30);
+  assert.equal(persisted().activity.deck.length, 42);
   type("#activity-answer", activityQuestion(persisted().activity).answer);
   submit("#activity-answer-form");
   assert.equal(persisted().activityScores.decimals, 1);
@@ -338,6 +338,7 @@ test("lesson, persistence, visual tools, and calculator user flows", async (t) =
     const before = JSON.stringify(persisted().progress);
     click("toggle-topic:fractions");
     click("toggle-topic:integers");
+    click("toggle-topic:decimals");
     assert.equal(
       document.querySelectorAll('[data-action^="lesson:"]').length,
       lessons.length,
@@ -355,6 +356,7 @@ test("lesson, persistence, visual tools, and calculator user flows", async (t) =
     );
     click("toggle-topic:fractions");
     click("toggle-topic:integers");
+    click("toggle-topic:decimals");
     assert.equal(
       document.querySelectorAll("#lessons-fractions .lesson-link").length,
       3,

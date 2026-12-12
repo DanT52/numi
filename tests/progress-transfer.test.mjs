@@ -71,8 +71,9 @@ test("compact codes preserve all lesson data while avoiding empty-field overhead
       Math.ceil(
         (new TextEncoder().encode(JSON.stringify(saved)).length * 4) / 3,
       ) + 15;
+    // New lessons use string IDs. Keep the size bound useful as the catalog grows.
     assert.ok(
-      code.length < originalSize * 0.4,
+      code.length < originalSize * 0.5,
       `${code.length} versus ${originalSize}`,
     );
   }

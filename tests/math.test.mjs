@@ -84,9 +84,9 @@ test("prime products only contain prime factors", () => {
   assert.equal(isPrimeProduct("2+3"), false);
 });
 test("expanded curriculum has complete lessons and valid problems", () => {
-  const lessonCounts = { fractions: 7, integers: 6, pemdas: 3, factors: 2, decimals: 3 };
+  const lessonCounts = { fractions: 7, integers: 6, pemdas: 3, factors: 2, decimals: 4 };
   const orderPracticeCounts = { "pemdas-1": 16, "pemdas-2": 24, "pemdas-3": 24 };
-  assert.equal(lessons.length, 21);
+  assert.equal(lessons.length, 22);
   assert.equal(new Set(lessons.map((l) => l.id)).size, lessons.length);
   for (const topic of topics)
     assert.equal(
