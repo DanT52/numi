@@ -1,4 +1,21 @@
 /* Shared semantic colors make every tool follow the selected appearance. */
+.algebra-interactive { flex-basis: 100%; min-width: 0; font-size: 1rem; color: var(--ink); }
+.algebra-interactive p { margin: .5rem 0; }
+.algebra-slider { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-items: center; gap: 1rem; margin: .75rem 0; }
+.algebra-slider input { width: 100%; accent-color: var(--accent); }
+.algebra-slider output { font-weight: 700; margin-left: .4rem; }
+.algebra-substitution { padding: .6rem; overflow-x: auto; }
+.practice-equation .algebra-substitution math { font-size: 1.3rem; }
+.algebra-visual { margin: .8rem 0; padding: .8rem; border: 1px solid var(--border); border-radius: .7rem; background: var(--soft); }
+.algebra-visual figcaption { font-size: .95rem; font-weight: 600; margin-bottom: .7rem; }
+.algebra-tile-groups { display: flex; flex-wrap: wrap; gap: .65rem; }
+.algebra-tile-group { display: flex; flex-wrap: wrap; gap: .3rem; padding: .4rem; border: 1px solid var(--border); border-radius: .5rem; }
+.algebra-tile { display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem; padding: .2rem; font-size: .95rem; background: var(--surface); border: 1px solid var(--accent); border-radius: .2rem; }
+.algebra-tile.variable { min-width: 3rem; background: var(--accent-soft); }
+.algebra-tile.negative { border: 2px dashed var(--ink); }
+.algebra-balance { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .5rem; align-items: center; border-bottom: 4px solid var(--accent); padding-bottom: .6rem; }
+.algebra-balance > div { background: var(--surface); border: 1px solid var(--accent); border-bottom-width: 4px; border-radius: 0 0 1rem 1rem; padding: .7rem .4rem; text-align: center; overflow-x: auto; }
+.algebra-balance-base { width: 2rem; height: 1.3rem; margin: auto; background: var(--accent); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .decimal-visual { margin: .8rem 0; padding: .8rem; border: 1px solid var(--border); border-radius: .6rem; background: var(--soft); overflow-x: auto; }
 .decimal-visual figcaption { font-size: .9rem; margin-bottom: .5rem; font-weight: 600; }
 .decimal-columns { border-collapse: collapse; margin: auto; font-family: "Courier New", monospace; font-size: 1.2rem; font-variant-numeric: tabular-nums; }

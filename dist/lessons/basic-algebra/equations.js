@@ -1,0 +1,37 @@
+export default {
+  id: "algebra-equations", topic: "algebra", title: "One-step & two-step equations",
+  subtitle: "Undo operations while keeping both sides equal.", minutes: 25, tool: "calculator",
+  rule: "An equation says two sides are equal. Perform the same operation on both sides to keep them equal. Undo addition or subtraction, then undo multiplication or division. Substitute your answer to check it.",
+  example: {
+    expr: "2x+3=11", answer: "4",
+    steps: [
+      { text: "Two x blocks and three unit blocks balance eleven units. Our goal is to find the value of one x block.", lines: [["2x+3=11"]], algebraVisual: { kind: "balance", left: "2x+3", right: "11" } },
+      { text: "Subtract 3 from BOTH sides to remove the added 3.", lines: [["2x+3-3=11-3"], ["2x=8"]], algebraVisual: { kind: "balance", left: "2x", right: "8" } },
+      { text: "Divide BOTH sides by 2. Two equal x blocks share eight units, so each x block is worth four.", lines: [["2x/2=8/2"], ["x=4"]], algebraVisual: { kind: "balance", left: "x", right: "4" } },
+      { text: "Replace x with 4 in the original left side to check that it matches the right side.", lines: [["2*4+3", "11"]] },
+    ],
+  },
+  moreExamples: [{ title: "When the coefficient is negative", expr: "-2x+5=13", answer: "-4", steps: [
+    { text: "Subtract 5 from both sides.", lines: [["-2x+5-5=13-5"], ["-2x=8"]] },
+    { text: "Divide both sides by −2. A positive divided by a negative gives a negative result.", lines: [["(-2x)/(-2)=8/(-2)"], ["x=-4"]] },
+    { text: "Check the answer in the original equation.", lines: [["-2*(-4)+5", "13"]] },
+  ] }],
+  problems: [
+    ["x+5=12", "7", "Subtract 5 from both sides.", "x = 12 − 5 = 7. Check 7 + 5 = 12."],
+    ["x-4=3", "7", "Add 4 to both sides.", "x = 3 + 4 = 7. Check 7 − 4 = 3."],
+    ["x+6=-2", "-8", "Subtract 6 from both sides, including the negative right side.", "x = −2 − 6 = −8. Check −8 + 6 = −2."],
+    ["x-(-3)=10", "7", "Subtracting −3 is adding 3. Undo that addition.", "x + 3 = 10, so x = 7. Check 7 − (−3) = 10."],
+    ["3x=18", "6", "Divide both sides by 3.", "x = 18 ÷ 3 = 6. Check 3 × 6 = 18."],
+    ["-2x=10", "-5", "Divide both sides by −2.", "x = 10 ÷ (−2) = −5. Check (−2) × (−5) = 10."],
+    ["x/4=-3", "-12", "Multiply both sides by 4.", "x = −3 × 4 = −12. Check −12 ÷ 4 = −3."],
+    ["x/(-5)=2", "-10", "Multiply both sides by −5.", "x = 2 × (−5) = −10. Check −10 ÷ (−5) = 2."],
+    ["2x+3=11", "4", "Subtract 3, then divide by 2, on both sides.", "2x = 8, so x = 4. Check 2 × 4 + 3 = 11."],
+    ["3x-4=14", "6", "Add 4 to both sides before dividing by 3.", "3x = 18, so x = 6. Check 3 × 6 − 4 = 14."],
+    ["-2x+5=13", "-4", "Subtract 5, then divide by −2.", "−2x = 8, so x = −4. Check (−2) × (−4) + 5 = 13."],
+    ["x/3+2=5", "9", "Subtract 2 from both sides, then multiply by 3.", "x ÷ 3 = 3, so x = 9. Check 9 ÷ 3 + 2 = 5."],
+    ["4x+7=-5", "-3", "Subtract 7 from both sides, then divide by 4.", "4x = −12, so x = −3. Check 4 × (−3) + 7 = −5."],
+    ["5x-6=-21", "-3", "Add 6 to both sides, then divide by 5.", "5x = −15, so x = −3. Check 5 × (−3) − 6 = −21."],
+    ["x/2-4=-1", "6", "Add 4 to both sides, then multiply by 2.", "x ÷ 2 = 3, so x = 6. Check 6 ÷ 2 − 4 = −1."],
+    ["6-2x=14", "-4", "Subtract 6 from both sides. The coefficient of x is −2.", "−2x = 8, so x = −4. Check 6 − 2 × (−4) = 14."],
+  ].map(([expr, answer, hint, solution]) => ({ expr, answer, hint, solution, type: "equation", prompt: "Solve for x. Enter the value of x." })),
+};

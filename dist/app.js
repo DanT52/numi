@@ -10,6 +10,7 @@ import { createAccountManager } from "./account.js";
 import { adminUid, createPracticeTracker } from "./practice-stats.js";
 import { createPresenceReporter } from "./practice-presence.js";
 import { decimalExample } from "./decimal-examples.js";
+import { algebraSliders, algebraVisual, substitute } from "./algebra-view.js";
 import {
   activityIsOver,
   activityQuestion,
@@ -341,7 +342,7 @@ function exampleSteps(example) {
   return example.steps
     .map((step, index) => {
       const item = typeof step === "string" ? { text: step, lines: [] } : step;
-      return `<li><span>${index + 1}</span><div class="example-step-body"><p>${esc(item.text)}</p>${decimalExample(item.visual)}${(item.lines || []).map((line) => `<div class="step-equation" role="math" aria-label="${esc(line.join(" equals "))}">${line.map((expression, i) => (i ? '<span class="equation-equals">=</span>' : "") + math(expression)).join("")}</div>`).join("")}</div></li>`;
+      return `<li><span>${index + 1}</span><div class="example-step-body"><p>${esc(item.text)}</p>${decimalExample(item.visual)}${algebraVisual(item.algebraVisual)}${(item.lines || []).map((line) => `<div class="step-equation" role="math" aria-label="${esc(line.join(" equals "))}">${line.map((expression, i) => (i ? '<span class="equation-equals">=</span>' : "") + math(expression)).join("")}</div>`).join("")}</div></li>`;
     })
     .join("");
 }
@@ -430,6 +431,10 @@ async function copyProgressCode() {
   }
 }
 function practiceMath(problem) {
+  if (problem.variables) {
+    const key = `${state.lesson}:${getProgress(state.lesson).index}`;
+    return math(problem.expr) + algebraSliders(problem, key, state.algebraInputs?.[key]);
+  }
   if (problem.targetDenominator)
     return (
       math(problem.expr) +
@@ -458,7 +463,7 @@ function lessonView() {
     problem = l.problems[p.index],
     canHint = helpAvailable(p, 1),
     canExplain = helpAvailable(p, 2);
-  return `<div class="lesson-breadcrumb">${button(icon("back") + "All lessons", "all-lessons", "text-button")}<span>/</span><span>${t.title}</span></div><div class="lesson-layout"><aside class="lesson-sidebar"><span class="topic-icon ${t.color}">${icon(t.icon)}</span><span class="eyebrow muted">${t.short}</span><h2>${l.title}</h2><p>${l.subtitle}</p><div class="mini-progress"><span>${p.solved.length} of ${l.problems.length} solved</span><div class="progress-track"><span style="width:${(p.solved.length / l.problems.length) * 100}%"></span></div></div>${button(icon("book") + " Worked example", "example", "sidebar-example " + (example ? "selected" : ""))}<div class="question-dots" aria-label="Practice problems">${l.problems.map((_, i) => button(p.solved.includes(i) ? icon("check") : String(i + 1), `question:${i}`, `question-dot ${!example && p.index === i ? "selected" : ""} ${p.solved.includes(i) ? "solved" : ""}`, `aria-label="Problem ${i + 1}${p.solved.includes(i) ? ", solved" : ""}"`)).join("")}</div><div class="sidebar-tip">${icon("lab")}<strong>Need a different perspective?</strong><p>Your work stays right here when you open a visual aid.</p>${button("Open visual tools " + icon("arrow"), "open-tools", "text-button")}</div></aside><section class="lesson-workspace"><div class="workspace-top"><span class="eyebrow muted">${example ? "FIRST, LET’S WALK THROUGH IT" : `YOUR TURN · PROBLEM ${p.index + 1} OF ${l.problems.length}`}</span><span class="badge">${icon("check")} ${p.solved.length === l.problems.length ? "Lesson complete" : "At your own pace"}</span></div>${companionCard()}${example ? `<h1>Start with an example.</h1><div class="rule-callout">${icon("info")}<p>${l.rule}</p></div><div class="example-equation">${math(l.example.expr)}</div><ol class="example-steps">${exampleSteps(l.example)}</ol>${l.moreExamples?.length ? moreLessonExamples(l.moreExamples) : ""}<div class="workspace-bottom"><span></span>${button("Try it yourself " + icon("arrow"), "begin-practice", "btn btn-primary")}</div>` : `<h1>${problem.type === "percent" ? "Convert to a percentage." : problem.type === "prime" ? "Prime factorization" : "Practice"}</h1><p class="workspace-intro">${esc(problem.prompt)}</p><div class="practice-equation">${practiceMath(problem)}</div><form id="answer-form"><label for="answer">Your answer ${problem.type === "percent" ? "<span>(as a percentage)</span>" : ""}</label><div class="answer-row"><input id="answer" name="answer" type="text" maxlength="500" autocomplete="off" spellcheck="false" placeholder="${problem.type === "prime" ? "e.g. 2^2 * 3" : problem.type === "fraction" ? "e.g. 3/4 or 1 1/2" : "Type your answer…"}" value="${esc(p.answers[p.index] || "")}" aria-describedby="answer-format feedback">${button("Check answer " + icon("check"), "check-answer", "btn btn-primary", 'type="submit"')}</div><small id="answer-format">${problem.type === "prime" ? "Use * to multiply and ^ for exponents." : problem.type === "percent" ? "Enter a number like 75, or write 75%." : problem.type === "decimal" ? "Enter a decimal, like 0.75." : "Fractions (3/4), mixed numbers (1 1/2), and decimals are welcome."}</small></form><div id="feedback" aria-live="polite">${feedback ? `<div class="feedback ${feedback.correct ? "success" : "retry"}">${icon(feedback.correct ? "check" : "info")}<span>${esc(feedback.message)}</span></div>` : p.solved.includes(p.index) ? `<div class="feedback success">${icon("check")} You’ve solved this one. Nice work!</div>` : ""}</div><div class="help-row">${canHint ? button(icon("spark") + (p.hints.includes(p.index) ? "Hide hint" : "Give me a hint"), "hint", "text-button") : ""}${button(icon("lab") + "Visualize it", "visualize-problem", "text-button")}${canExplain ? button(p.reveals.includes(p.index) ? "Hide explanation" : "See explanation", "reveal", "text-button") : ""}</div>${canHint && p.hints.includes(p.index) ? `<div class="hint-box"><strong>A little nudge</strong><p>${esc(problem.hint)}</p></div>` : ""}${canExplain && p.reveals.includes(p.index) ? `<div class="hint-box"><strong>Let’s work through it</strong><p>${esc(problem.solution)}</p><div class="solution-answer">Answer: ${math(problem.answer)}${problem.type === "percent" ? "%" : ""}</div><small>Read it through, then try entering the answer yourself.</small></div>` : ""}<div class="workspace-bottom">${button(icon("back") + "Previous", "previous-question", "btn btn-outline")}${p.index < l.problems.length - 1 ? button("Next problem " + icon("arrow"), "next-question", "btn btn-primary") : button((p.solved.length === l.problems.length ? "Lesson complete" : "Review my progress") + " " + icon("arrow"), "lesson-review", "btn btn-primary")}</div>`}</section></div>`;
+  return `<div class="lesson-breadcrumb">${button(icon("back") + "All lessons", "all-lessons", "text-button")}<span>/</span><span>${t.title}</span></div><div class="lesson-layout"><aside class="lesson-sidebar"><span class="topic-icon ${t.color}">${icon(t.icon)}</span><span class="eyebrow muted">${t.short}</span><h2>${l.title}</h2><p>${l.subtitle}</p><div class="mini-progress"><span>${p.solved.length} of ${l.problems.length} solved</span><div class="progress-track"><span style="width:${(p.solved.length / l.problems.length) * 100}%"></span></div></div>${button(icon("book") + " Worked example", "example", "sidebar-example " + (example ? "selected" : ""))}<div class="question-dots" aria-label="Practice problems">${l.problems.map((_, i) => button(p.solved.includes(i) ? icon("check") : String(i + 1), `question:${i}`, `question-dot ${!example && p.index === i ? "selected" : ""} ${p.solved.includes(i) ? "solved" : ""}`, `aria-label="Problem ${i + 1}${p.solved.includes(i) ? ", solved" : ""}"`)).join("")}</div><div class="sidebar-tip">${icon("lab")}<strong>Need a different perspective?</strong><p>Your work stays right here when you open a visual aid.</p>${button("Open visual tools " + icon("arrow"), "open-tools", "text-button")}</div></aside><section class="lesson-workspace"><div class="workspace-top"><span class="eyebrow muted">${example ? "FIRST, LET’S WALK THROUGH IT" : `YOUR TURN · PROBLEM ${p.index + 1} OF ${l.problems.length}`}</span><span class="badge">${icon("check")} ${p.solved.length === l.problems.length ? "Lesson complete" : "At your own pace"}</span></div>${companionCard()}${example ? `<h1>Start with an example.</h1><div class="rule-callout">${icon("info")}<p>${l.rule}</p></div><div class="example-equation">${math(l.example.expr)}</div><ol class="example-steps">${exampleSteps(l.example)}</ol>${l.moreExamples?.length ? moreLessonExamples(l.moreExamples) : ""}<div class="workspace-bottom"><span></span>${button("Try it yourself " + icon("arrow"), "begin-practice", "btn btn-primary")}</div>` : `<h1>${problem.type === "percent" ? "Convert to a percentage." : problem.type === "prime" ? "Prime factorization" : "Practice"}</h1><p class="workspace-intro">${esc(problem.prompt)}</p><div class="practice-equation">${practiceMath(problem)}</div><form id="answer-form"><label for="answer">Your answer ${problem.type === "equation" ? "<span>(value of x)</span>" : problem.type === "percent" ? "<span>(as a percentage)</span>" : ""}</label><div class="answer-row"><input id="answer" name="answer" type="text" maxlength="500" autocomplete="off" spellcheck="false" placeholder="${problem.type === "prime" ? "e.g. 2^2 * 3" : problem.type === "fraction" ? "e.g. 3/4 or 1 1/2" : "Type your answer…"}" value="${esc(p.answers[p.index] || "")}" aria-describedby="answer-format feedback">${button("Check answer " + icon("check"), "check-answer", "btn btn-primary", 'type="submit"')}</div><small id="answer-format">${problem.type === "algebra" ? "Combine like terms, for example 5x + 3. You can write 5*x + 3." : problem.type === "equation" ? "Enter the number that x represents, such as −4." : problem.type === "prime" ? "Use * to multiply and ^ for exponents." : problem.type === "percent" ? "Enter a number like 75, or write 75%." : problem.type === "decimal" ? "Enter a decimal, like 0.75." : "Fractions (3/4), mixed numbers (1 1/2), and decimals are welcome."}</small></form><div id="feedback" aria-live="polite">${feedback ? `<div class="feedback ${feedback.correct ? "success" : "retry"}">${icon(feedback.correct ? "check" : "info")}<span>${esc(feedback.message)}</span></div>` : p.solved.includes(p.index) ? `<div class="feedback success">${icon("check")} You’ve solved this one. Nice work!</div>` : ""}</div><div class="help-row">${canHint ? button(icon("spark") + (p.hints.includes(p.index) ? "Hide hint" : "Give me a hint"), "hint", "text-button") : ""}${button(icon("lab") + "Visualize it", "visualize-problem", "text-button")}${canExplain ? button(p.reveals.includes(p.index) ? "Hide explanation" : "See explanation", "reveal", "text-button") : ""}</div>${canHint && p.hints.includes(p.index) ? `<div class="hint-box"><strong>A little nudge</strong><p>${esc(problem.hint)}</p></div>` : ""}${canExplain && p.reveals.includes(p.index) ? `<div class="hint-box"><strong>Let’s work through it</strong><p>${esc(problem.solution)}</p><div class="solution-answer">Answer: ${math(problem.answer)}${problem.type === "percent" ? "%" : ""}</div><small>Read it through, then try entering the answer yourself.</small></div>` : ""}<div class="workspace-bottom">${button(icon("back") + "Previous", "previous-question", "btn btn-outline")}${p.index < l.problems.length - 1 ? button("Next problem " + icon("arrow"), "next-question", "btn btn-primary") : button((p.solved.length === l.problems.length ? "Lesson complete" : "Review my progress") + " " + icon("arrow"), "lesson-review", "btn btn-primary")}</div>`}</section></div>`;
 }
 function progressView() {
   const solved = solvedCount(),
@@ -957,7 +962,11 @@ document.addEventListener("click", (e) => {
   }
   if (action.startsWith("line-") && !commitLineInputs()) return;
   if (el.tagName === "A") e.preventDefault();
-  if (action === "open-account") {
+  if (action === "reset-algebra-values") {
+    const key = `${state.lesson}:${getProgress(state.lesson).index}`;
+    if (state.algebraInputs) delete state.algebraInputs[key];
+    renderKeepingAnswer();
+  } else if (action === "open-account") {
     go("settings");
     document.querySelector("#account-title")?.focus();
   } else if (action === "delete-progress" && state.view === "settings") {
@@ -1195,6 +1204,19 @@ document.addEventListener("submit", (e) => {
   }
 });
 document.addEventListener("input", (e) => {
+  if (e.target.dataset.variable) {
+    const input = e.target;
+    const key = input.dataset.algebraKey;
+    const problem = lessons.find(({ id }) => id === state.lesson)?.problems[getProgress(state.lesson).index];
+    if (!problem?.variables || !Object.hasOwn(problem.variables, input.dataset.variable)) return;
+    state.algebraInputs ||= {};
+    state.algebraInputs[key] = { ...problem.variables, ...state.algebraInputs[key], [input.dataset.variable]: Number(input.value) };
+    const panel = input.closest(".algebra-interactive");
+    panel.querySelector(`[data-variable-output="${input.dataset.variable}"]`).textContent = input.value;
+    panel.querySelector(".algebra-substitution").innerHTML = math(substitute(problem.expr, state.algebraInputs[key]));
+    save();
+    return;
+  }
   if (e.target.id === "answer") {
     getProgress(state.lesson).answers[getProgress(state.lesson).index] =
       e.target.value;

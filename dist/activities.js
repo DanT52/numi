@@ -64,6 +64,7 @@ function reviewDeck(topic, last, random) {
 export function startActivity(mode, topic, random = Math.random) {
   if (
     !Object.hasOwn(reviewPools, topic) ||
+    topics.find(({ id }) => id === topic)?.lessonsOnly ||
     (mode === "quiz" && !Object.hasOwn(quizBanks, topic))
   )
     return null;

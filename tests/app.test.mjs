@@ -76,6 +76,45 @@ function submit(id) {
 }
 const persisted = () => JSON.parse(stored.get("numi.progress.v1"));
 
+test("algebra lessons keep slider exploration, grade expressions, and complete with lessons alone", async () => {
+  stored.clear();
+  mount();
+  await import("../dist/app.js?basic-algebra");
+  click("filter:algebra");
+  assert.equal(document.querySelectorAll('[data-action^="activity-"]').length, 0);
+  click("lesson:algebra-evaluate");
+  click("begin-practice");
+  const slider = document.querySelector('[data-variable="x"]');
+  assert.equal(slider.value, "3");
+  type("#answer", "7");
+  slider.value = "-2";
+  slider.dispatchEvent(new window.Event("input", { bubbles: true }));
+  assert.match(document.querySelector(".algebra-substitution").textContent, /−2/);
+  click("view:lab");
+  click("view:lessons");
+  assert.equal(document.querySelector('[data-variable="x"]').value, "-2");
+  assert.equal(document.querySelector("#answer").value, "7");
+  click("reset-algebra-values");
+  assert.equal(document.querySelector('[data-variable="x"]').value, "3");
+  assert.equal(document.querySelector("#answer").value, "7");
+  click("all-lessons");
+  for (const lesson of lessons.filter(({ topic }) => topic === "algebra")) {
+    click(`lesson:${lesson.id}`);
+    if (lesson.id === "algebra-like-terms") assert.ok(document.querySelector(".algebra-tile"));
+    if (lesson.id === "algebra-equations") assert.ok(document.querySelector(".algebra-balance"));
+    if (document.querySelector('[data-action="begin-practice"]')) click("begin-practice");
+    assert.equal(document.querySelectorAll(".question-dot").length, 16);
+    for (let i = 0; i < 16; i++) {
+      click(`question:${i}`);
+      type("#answer", lesson.problems[i].answer);
+      submit("#answer-form");
+      assert.ok(document.querySelector(".feedback.success"), lesson.id + " " + i);
+    }
+    click("all-lessons");
+  }
+  assert.match(document.querySelector("#lessons-algebra").closest(".topic-card").textContent, /Module complete/);
+});
+
 test("decimals has visual lessons, a complete review pool, and balanced single-attempt quizzes", async () => {
   stored.clear();
   mount();
@@ -325,7 +364,7 @@ test("lesson, persistence, visual tools, and calculator user flows", async (t) =
   mount();
   await import("../dist/app.js");
   await t.test("catalog has all lessons and future curriculum", () => {
-    assert.equal(document.querySelectorAll(".topic-card").length, 5);
+    assert.equal(document.querySelectorAll(".topic-card").length, 6);
     assert.equal(
       document.querySelectorAll("#lessons-fractions .lesson-link").length,
       3,
@@ -656,7 +695,7 @@ test("lesson, persistence, visual tools, and calculator user flows", async (t) =
       assert.match(document.querySelector(".stats-grid").textContent, new RegExp(String(totalProblems)));
       assert.match(
         document.querySelector(".stats-grid").textContent,
-        /2\s*\/ 5Modules completed/,
+        /3\s*\/ 6Modules completed/,
       );
       assert.equal(
         lessons.filter(
@@ -681,7 +720,7 @@ test("lesson, persistence, visual tools, and calculator user flows", async (t) =
       click("view:progress");
       assert.match(
         document.querySelector(".stats-grid").textContent,
-        /5\s*\/ 5Modules completed/,
+        /6\s*\/ 6Modules completed/,
       );
       click("home");
       click("filter:all");

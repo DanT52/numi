@@ -3,7 +3,7 @@ import { topics } from "./lessons.js";
 export const quizGoal = 10;
 // Keep accepting records from the earlier configurable quiz.
 const savedSignedPasses = [quizGoal, 15, 20];
-const scoreKeys = topics.flatMap(({ id, quizBestKey, quizPassKey }) =>
+const scoreKeys = topics.filter(({ lessonsOnly }) => !lessonsOnly).flatMap(({ id, quizBestKey, quizPassKey }) =>
   quizPassKey ? [id, quizBestKey, quizPassKey] : [id],
 );
 

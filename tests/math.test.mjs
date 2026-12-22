@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculate, checkAnswer, isPrimeProduct, math } from "../dist/math.js";
+import { calculate, checkAnswer, isPrimeProduct, math, linearTerms } from "../dist/math.js";
 import { lessons, topics } from "../dist/lessons.js";
 test("PEMDAS, signed powers, associativity, and percentages", () => {
   for (const [expr, result] of [
@@ -84,9 +84,9 @@ test("prime products only contain prime factors", () => {
   assert.equal(isPrimeProduct("2+3"), false);
 });
 test("expanded curriculum has complete lessons and valid problems", () => {
-  const lessonCounts = { fractions: 7, integers: 6, pemdas: 3, factors: 2, decimals: 4 };
+  const lessonCounts = { fractions: 7, integers: 6, pemdas: 3, factors: 2, decimals: 4, algebra: 3 };
   const orderPracticeCounts = { "pemdas-1": 16, "pemdas-2": 24, "pemdas-3": 24 };
-  assert.equal(lessons.length, 22);
+  assert.equal(lessons.length, 25);
   assert.equal(new Set(lessons.map((l) => l.id)).size, lessons.length);
   for (const topic of topics)
     assert.equal(
@@ -104,7 +104,7 @@ test("expanded curriculum has complete lessons and valid problems", () => {
             ? 24
             : lesson.topic === "fractions"
               ? 12
-              : (orderPracticeCounts[lesson.id] ?? (lesson.topic === "decimals" ? (lesson.id === "decimals-multiply" ? 6 : 12) : 8)),
+              : (orderPracticeCounts[lesson.id] ?? (lesson.topic === "algebra" ? 16 : lesson.topic === "decimals" ? (lesson.id === "decimals-multiply" ? 6 : 12) : 8)),
     );
     assert.ok(lesson.example.steps.length >= 3);
     assert.ok(lesson.rule);
@@ -122,11 +122,25 @@ test("arithmetic lesson answers agree with an independently evaluated expression
   for (const lesson of lessons.filter(
     (l) => !l.id.startsWith("factors") && l.id !== "fractions-2",
   ))
-    for (const p of lesson.problems.filter((p) => p.type !== "equivalent"))
-      assert.ok(
-        Math.abs(calculate(p.expr) - calculate(p.answer)) < 1e-10,
-        lesson.id + ": " + p.expr,
-      );
+    for (const p of lesson.problems.filter((p) => p.type !== "equivalent")) {
+      if (p.type === "algebra") {
+        const source = linearTerms(p.expr), answer = linearTerms(p.answer);
+        for (const key of new Set([...Object.keys(source), ...Object.keys(answer)])) assert.equal(source[key] || 0, answer[key] || 0, p.expr);
+      } else if (p.type === "equation") {
+        const [left, right] = p.expr.split("=");
+        assert.equal(calculate(left, { x: calculate(p.answer) }), calculate(right), p.expr);
+      } else assert.ok(Math.abs(calculate(p.expr, p.variables) - calculate(p.answer)) < 1e-10, lesson.id + ": " + p.expr);
+    }
+});
+
+test("beginner algebra renders variables and grades combined terms without sampled guesses", () => {
+  assert.equal(calculate("3x-2y", { x: -4, y: 5 }), -22);
+  assert.equal(calculate("2(x+3)", { x: -1 }), 4);
+  assert.match(math("2x+3=11"), /<mi>x<\/mi>/);
+  assert.match(math("x/4=-3"), /<mfrac>/);
+  const problem = { type: "algebra", answer: "5x-4" };
+  for (const input of ["5x-4", "-4+5*x"]) assert.equal(checkAnswer(input, problem).correct, true, input);
+  for (const input of ["3x+2x-4", "5x+4", "5y-4", "5x-4+x*(x-1)", "alert(1)", ""]) assert.equal(checkAnswer(input, problem).correct, false, input);
 });
 test("MathML renders fractions and powers and escapes unexpected text", () => {
   assert.match(math("3/4"), /<mfrac>/);

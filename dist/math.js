@@ -1,5 +1,5 @@
 // A small arithmetic parser. No eval, Function constructor, or executable input.
-export function parse(input) {
+export function parse(input, { variables = false } = {}) {
   let source = String(input)
     .trim()
     .replaceAll("−", "-")
@@ -7,14 +7,19 @@ export function parse(input) {
     .replaceAll("÷", "/")
     .replaceAll("²", "^2")
     .replaceAll("³", "^3");
-  const tokens =
-    source.match(/\d+\s+\d+\s*\/\s*\d+|\d*\.\d+|\d+\.?\d*|[()+\-*/^%]/g) || [];
+  let tokens =
+    source.match(/\d+\s+\d+\s*\/\s*\d+|\d*\.\d+|\d+\.?\d*|[a-z]|[()+\-*/^%]/g) || [];
   if (
     !source ||
     source.replace(/\s+/g, "") !== tokens.join("").replace(/\s+/g, "") ||
     tokens.length > 150
   )
     throw Error("Use numbers, fractions, parentheses, and arithmetic symbols.");
+  if (variables) tokens = tokens.flatMap((token, index) => {
+    const next = tokens[index + 1];
+    const endsValue = /^(?:[a-z]|\)|\d.*|\.\d+)$/.test(token);
+    return endsValue && next && /^[a-z(]$/.test(next) ? [token, "*"] : [token];
+  });
   let at = 0;
   function expression(min = 0) {
     let token = tokens[at++],
@@ -24,6 +29,8 @@ export function parse(input) {
     else if (token === "(") {
       node = { op: "group", right: expression() };
       if (tokens[at++] !== ")") throw Error("Check your parentheses.");
+    } else if (variables && /^[a-z]$/.test(token || "")) {
+      node = { op: "variable", name: token };
     } else if (token !== undefined && /^(\d|\.)/.test(token)) {
       const mixed = token.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
       if (mixed) {
@@ -59,8 +66,13 @@ export function parse(input) {
     throw Error("Check the expression between your numbers.");
   return tree;
 }
-export function calculate(input) {
+export function calculate(input, variables = {}) {
   const visit = (n) => {
+    if (n.op === "variable") {
+      const value = variables[n.name];
+      if (!Object.hasOwn(variables, n.name) || !Number.isFinite(value)) throw Error("Give each variable a value.");
+      return value;
+    }
     if (n.op === "number") return n.value;
     if (n.op === "mixed")
       return Number(n.whole) + Number(n.numerator) / Number(n.denominator);
@@ -78,7 +90,7 @@ export function calculate(input) {
       "^": () => a ** b,
     }[n.op]();
   };
-  const result = visit(parse(input));
+  const result = visit(parse(input, { variables: Object.keys(variables).length > 0 }));
   if (!Number.isFinite(result))
     throw Error("That result is outside the calculator’s range.");
   return result;
@@ -101,6 +113,7 @@ export function escapeHTML(s) {
 }
 export function math(input, { inlineDivision = false } = {}) {
   const render = (n) => {
+    if (n.op === "variable") return `<mi>${escapeHTML(n.name)}</mi>`;
     if (n.op === "number") return `<mn>${escapeHTML(n.raw)}</mn>`;
     if (n.op === "mixed")
       return `<mrow><mn>${n.whole}</mn><mspace width="0.15em"/><mfrac><mn>${n.numerator}</mn><mn>${n.denominator}</mn></mfrac></mrow>`;
@@ -117,7 +130,10 @@ export function math(input, { inlineDivision = false } = {}) {
     return `<mrow>${render(n.left)}<mo>${{ "+": "+", "-": "−", "*": "×" }[n.op]}</mo>${render(n.right)}</mrow>`;
   };
   try {
-    return `<math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="${escapeHTML(input)}">${render(parse(input))}</math>`;
+    const sides = String(input).split("=");
+    if (sides.length > 2) throw Error("Use one equals sign.");
+    const body = sides.map((side) => render(parse(side, { variables: true }))).join("<mo>=</mo>");
+    return `<math xmlns="http://www.w3.org/1998/Math/MathML" aria-label="${escapeHTML(input)}"><mrow>${body}</mrow></math>`;
   } catch {
     return `<span class="math-text">${escapeHTML(input)}</span>`;
   }
@@ -147,8 +163,41 @@ export function isPrimeProduct(input) {
     return false;
   }
 }
+export function linearTerms(input) {
+  const visit = (node) => {
+    if (node.op === "number") return { constant: node.value };
+    if (node.op === "variable") return { [node.name]: 1 };
+    if (node.op === "group" || node.op === "unary+") return visit(node.right);
+    if (node.op === "unary-") return Object.fromEntries(Object.entries(visit(node.right)).map(([key, value]) => [key, -value]));
+    const left = visit(node.left), right = visit(node.right);
+    if (node.op === "+" || node.op === "-") {
+      const result = { ...left };
+      for (const [key, value] of Object.entries(right)) result[key] = (result[key] || 0) + (node.op === "+" ? value : -value);
+      return result;
+    }
+    const isConstant = (terms) => Object.keys(terms).every((key) => key === "constant" || terms[key] === 0);
+    if (node.op === "*" && (isConstant(left) || isConstant(right))) {
+      const terms = isConstant(left) ? right : left;
+      const factor = (isConstant(left) ? left : right).constant || 0;
+      return Object.fromEntries(Object.entries(terms).map(([key, value]) => [key, value * factor]));
+    }
+    throw Error("Use a sum of combined terms, such as 5x + 3.");
+  };
+  return visit(parse(input, { variables: true }));
+}
 export function checkAnswer(input, problem) {
   try {
+    if (problem.type === "algebra") {
+      const compact = String(input).replaceAll("−", "-").replace(/\s+/g, "");
+      const terms = compact.match(/[+-]?(?:\d+(?:\.\d+)?\*?[xy]|[xy]|\d+(?:\.\d+)?)/g) || [];
+      if (terms.join("") !== compact || !terms.length) throw Error("Combine like terms and expand parentheses. Write an expression such as 5x + 3.");
+      const labels = terms.map((term) => term.match(/[xy]/)?.[0] || "constant");
+      if (new Set(labels).size !== labels.length) throw Error("Combine each group of like terms into one term.");
+      const actual = linearTerms(compact), expected = linearTerms(problem.answer);
+      const keys = new Set([...Object.keys(actual), ...Object.keys(expected)]);
+      const correct = [...keys].every((key) => Math.abs((actual[key] || 0) - (expected[key] || 0)) < 1e-8);
+      return { correct, message: correct ? "That’s it! You’ve got this." : "Check the coefficients, constants, and signs." };
+    }
     if (
       problem.type === "mixed" &&
       !/^\s*\d+\s+\d+\s*\/\s*[1-9]\d*\s*$/.test(input)

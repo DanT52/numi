@@ -7,7 +7,7 @@ import {
   mergeProgress,
 } from "../dist/progress-transfer.js";
 import { lessons } from "../dist/lessons.js";
-import { calculate, math } from "../dist/math.js";
+import { calculate, math, linearTerms } from "../dist/math.js";
 import { packProgress, unpackProgress } from "../dist/progress-codec.js";
 const p = {
   index: 2,
@@ -146,19 +146,32 @@ test("imports keep already solved problems and support previous JSON files", () 
   assert.deepEqual(state.progress["integers-1"].solved, [0, 1]);
 });
 test("every rendered worked-equation line is mathematically equivalent", () => {
+  function checkEquality(equation, solution) {
+    const [left, right] = equation.split("=");
+    const values = { x: calculate(solution) };
+    assert.ok(Math.abs(calculate(left, values) - calculate(right, values)) < 1e-10, equation);
+  }
+  function checkEquivalent(left, right, values) {
+    if (!values && /[xy]/.test(left + right)) {
+      const a = linearTerms(left), b = linearTerms(right);
+      for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
+        assert.ok(Math.abs((a[key] || 0) - (b[key] || 0)) < 1e-10, `${left} = ${right}`);
+      }
+    } else {
+      assert.ok(Math.abs(calculate(left, values) - calculate(right, values)) < 1e-10, `${left} = ${right}`);
+    }
+  }
   for (const example of lessons.flatMap((l) => [
     l.example,
     ...(l.moreExamples || []),
   ])) {
-    assert.ok(
-      Math.abs(calculate(example.expr) - calculate(example.answer)) < 1e-10,
-      example.expr,
-    );
+    if (example.expr.includes("=")) checkEquality(example.expr, example.answer);
+    else checkEquivalent(example.expr, example.answer, example.variables);
     for (const step of example.steps)
       for (const line of step.lines) {
-        const first = calculate(line[0]);
         for (const term of line) {
-          assert.ok(Math.abs(calculate(term) - first) < 1e-10, line.join("="));
+          if (term.includes("=")) checkEquality(term, example.answer);
+          else checkEquivalent(line[0], term, example.variables);
           assert.match(math(term), /<math /);
         }
       }

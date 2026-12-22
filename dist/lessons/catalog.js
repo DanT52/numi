@@ -45,6 +45,11 @@ export const topics = [
     quizPassKey: "decimalsQuizPassed", quizBestKey: "decimalsQuizBest",
     color: "green", icon: "grid", tag: "Place value",
   },
+  {
+    id: "algebra", title: "Basic algebra", short: "Basic algebra",
+    description: "Work with variables, simplify expressions, and solve equations.",
+    color: "purple", icon: "order", tag: "First steps with variables", lessonsOnly: true,
+  },
 ];
 export const upcoming = [
   {
@@ -67,18 +72,6 @@ export const upcoming = [
   {
     title: "Introductory algebra",
     items: [
-      [
-        "Evaluating expressions",
-        "Substitute values into expressions with interactive variable sliders.",
-      ],
-      [
-        "Like terms & the distributive property",
-        "Group algebra tiles and unpack expressions visually.",
-      ],
-      [
-        "One-step & two-step equations",
-        "Keep both sides equal with a balance scale.",
-      ],
       [
         "Exponents & square roots",
         "Build square arrays and explore perfect squares.",

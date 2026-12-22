@@ -9,6 +9,7 @@ const button = (text, action, primary = false) =>
   `<button type="button" class="btn ${primary ? "btn-primary" : "btn-outline"}" data-action="${action}">${text}</button>`;
 
 export function activityLinks(topic, scores = {}) {
+  if (topic === "algebra") return "";
   const review = scores[topic] ? `Review · Best ${scores[topic]}` : "Review";
   return `<div class="module-activities" aria-label="Module activities">
     ${button(review, `activity-review:${topic}`)}
