@@ -157,5 +157,50 @@ export function migrateSignedProgress(state) {
 }
 
 export function migrateLessonProgress(state) {
-  return migrateSignedProgress(migrateFractionProgress(state));
+  return migrateAlgebraProgress(migrateSignedProgress(migrateFractionProgress(state)));
+}
+
+export function migrateAlgebraProgress(state) {
+  const legacy = state?.progress?.["algebra-equations"];
+  if (!legacy) return state;
+  for (const key of ["solved", "hints", "reveals"]) {
+    if (!Array.isArray(legacy[key] || []) || (legacy[key] || []).some((index) => !Number.isInteger(index) || index < 0 || index >= 16)) {
+      throw Error("The previous equation progress contains an invalid problem number.");
+    }
+  }
+  if (!legacy.answers || typeof legacy.answers !== "object" || Array.isArray(legacy.answers)) throw Error("The saved equation answers are invalid.");
+  for (const [key, value] of Object.entries(legacy.answers)) {
+    if (!/^\d+$/.test(key) || Number(key) >= 16 || typeof value !== "string" || value.length > 500) throw Error("The saved equation answers are invalid.");
+  }
+  if (legacy.failedChecks !== undefined) {
+    if (!legacy.failedChecks || typeof legacy.failedChecks !== "object" || Array.isArray(legacy.failedChecks)) throw Error("The saved equation attempts are invalid.");
+    for (const [key, value] of Object.entries(legacy.failedChecks)) {
+      if (!/^\d+$/.test(key) || Number(key) >= 16 || !Number.isInteger(value) || value < 0 || value > 2) throw Error("The saved equation attempts are invalid.");
+    }
+  }
+  const progress = { ...state.progress };
+  delete progress["algebra-equations"];
+  const active = Number.isInteger(legacy.index) && legacy.index >= 0 && legacy.index < 16 ? legacy.index : 0;
+  for (const [id, offset] of [["algebra-one-step", 0], ["algebra-two-step", 8]]) {
+    const existing = progress[id];
+    const next = existing ? structuredClone(existing) : { index: 0, stage: "example", solved: [], answers: {}, hints: [], reveals: [] };
+    for (let index = 0; index < 8; index++) {
+      const old = index + offset;
+      for (const key of ["solved", "hints", "reveals"]) {
+        next[key] ||= [];
+        if (legacy[key]?.includes(old) && !next[key].includes(index)) next[key].push(index);
+      }
+      if (legacy.answers[old] !== undefined && next.answers[index] === undefined) next.answers[index] = legacy.answers[old];
+      if (legacy.failedChecks?.[old] !== undefined) {
+        next.failedChecks ||= {};
+        next.failedChecks[index] = Math.max(next.failedChecks[index] || 0, legacy.failedChecks[old]);
+      }
+      if (state.lesson === "algebra-equations" && old === active) {
+        next.index = index;
+        next.stage = legacy.stage === "practice" ? "practice" : "example";
+      }
+    }
+    progress[id] = next;
+  }
+  return { ...state, progress, lesson: state.lesson === "algebra-equations" ? (active < 8 ? "algebra-one-step" : "algebra-two-step") : state.lesson };
 }

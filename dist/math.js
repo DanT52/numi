@@ -111,7 +111,7 @@ export function escapeHTML(s) {
       ],
   );
 }
-export function math(input, { inlineDivision = false } = {}) {
+export function math(input, { inlineDivision = false, algebra = /[a-z]/i.test(String(input)) } = {}) {
   const render = (n) => {
     if (n.op === "variable") return `<mi>${escapeHTML(n.name)}</mi>`;
     if (n.op === "number") return `<mn>${escapeHTML(n.raw)}</mn>`;
@@ -127,6 +127,10 @@ export function math(input, { inlineDivision = false } = {}) {
         : `<mfrac>${render(n.left)}${render(n.right)}</mfrac>`;
     if (n.op === "^") return `<msup>${render(n.left)}${render(n.right)}</msup>`;
     if (n.op === "%") return `<mrow>${render(n.left)}<mo>%</mo></mrow>`;
+    if (n.op === "*" && algebra) {
+      const adjacent = n.right.op === "variable" || n.right.op === "group";
+      return `<mrow>${render(n.left)}${adjacent ? "<mo>&#x2062;</mo>" : "<mo>·</mo>"}${render(n.right)}</mrow>`;
+    }
     return `<mrow>${render(n.left)}<mo>${{ "+": "+", "-": "−", "*": "×" }[n.op]}</mo>${render(n.right)}</mrow>`;
   };
   try {

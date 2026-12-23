@@ -1,7 +1,7 @@
 export default {
   id: "algebra-evaluate", topic: "algebra", title: "Evaluating expressions",
   subtitle: "Replace letters with numbers, then calculate.", minutes: 25, tool: "calculator",
-  rule: "A variable stands for a number. 3x means 3 × x. Replace every occurrence of a variable with its given value, using parentheses around negative values. Then follow the order of operations.",
+  rule: "A variable stands for a number. 3x means multiply 3 by x. Replace every occurrence of a variable with its given value, using parentheses around negative values. Then follow the order of operations.",
   example: {
     expr: "3x-2y", variables: { x: -4, y: 5 }, answer: "-22",
     steps: [
@@ -13,20 +13,20 @@ export default {
   problems: [
     ["x+4", { x: 3 }, "7", "Replace x with 3, then add 4."],
     ["x-5", { x: 2 }, "-3", "Replace x with 2. Then 2 − 5 = −3."],
-    ["3x", { x: 4 }, "12", "3x means 3 × x. With x = 4, multiply 3 × 4 = 12."],
-    ["2x+1", { x: -3 }, "-5", "2 × (−3) = −6. Then −6 + 1 = −5."],
+    ["3x", { x: 4 }, "12", "3x means multiply 3 by x. With x = 4, multiply 3 · 4 = 12."],
+    ["2x+1", { x: -3 }, "-5", "2 · (−3) = −6. Then −6 + 1 = −5."],
     ["x/2", { x: -6 }, "-3", "Replace x with −6 and divide by 2 to get −3."],
     ["5-x", { x: -2 }, "7", "5 − (−2) = 5 + 2 = 7."],
     ["x^2", { x: -4 }, "16", "The value of x is the whole base. (−4)² = 16."],
-    ["2(x+3)", { x: -1 }, "4", "Start inside the parentheses. −1 + 3 = 2, then 2 × 2 = 4."],
+    ["2(x+3)", { x: -1 }, "4", "Start inside the parentheses. −1 + 3 = 2, then 2 · 2 = 4."],
     ["x+y", { x: 2, y: -5 }, "-3", "Replace both letters. 2 + (−5) = −3."],
-    ["3x-2y", { x: -4, y: 5 }, "-22", "3 × (−4) = −12 and 2 × 5 = 10. Then −12 − 10 = −22."],
-    ["2x+y", { x: 3, y: -2 }, "4", "2 × 3 = 6. Then 6 + (−2) = 4."],
+    ["3x-2y", { x: -4, y: 5 }, "-22", "3 · (−4) = −12 and 2 · 5 = 10. Then −12 − 10 = −22."],
+    ["2x+y", { x: 3, y: -2 }, "4", "2 · 3 = 6. Then 6 + (−2) = 4."],
     ["x-y", { x: -3, y: -6 }, "3", "−3 − (−6) = −3 + 6 = 3."],
     ["x*y", { x: -2, y: 4 }, "-8", "Multiply −2 by 4. Different signs give −8."],
     ["(x+y)/2", { x: -4, y: 2 }, "-1", "Add inside the parentheses first. −4 + 2 = −2, then −2 ÷ 2 = −1."],
     ["x^2+y", { x: -3, y: -4 }, "5", "Square the substituted value. (−3)² = 9, then 9 + (−4) = 5."],
-    ["2(x-y)+3", { x: -2, y: 1 }, "-3", "−2 − 1 = −3. Then 2 × (−3) = −6, and −6 + 3 = −3."],
+    ["2(x-y)+3", { x: -2, y: 1 }, "-3", "−2 − 1 = −3. Then 2 · (−3) = −6, and −6 + 3 = −3."],
   ].map(([expr, variables, answer, solution]) => ({
     expr, variables, answer, solution, type: "number",
     prompt: `Evaluate when ${Object.entries(variables).map(([key, value]) => `${key} = ${value}`).join(" and ")}.`,

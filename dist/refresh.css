@@ -1,4 +1,5 @@
 /* Shared semantic colors make every tool follow the selected appearance. */
+a.lesson-link { color: inherit; text-decoration: none; }
 .algebra-interactive { flex-basis: 100%; min-width: 0; font-size: 1rem; color: var(--ink); }
 .algebra-interactive p { margin: .5rem 0; }
 .algebra-slider { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-items: center; gap: 1rem; margin: .75rem 0; }

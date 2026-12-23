@@ -9,6 +9,7 @@ import {
 import { lessons } from "../dist/lessons.js";
 import { calculate, math, linearTerms } from "../dist/math.js";
 import { packProgress, unpackProgress } from "../dist/progress-codec.js";
+import { readRoute, routeFor } from "../dist/routes.js";
 const p = {
   index: 2,
   stage: "practice",
@@ -145,6 +146,46 @@ test("imports keep already solved problems and support previous JSON files", () 
   assert.equal(merged["integers-1"].answers[0], "−3");
   assert.deepEqual(state.progress["integers-1"].solved, [0, 1]);
 });
+test("splitting equation lessons retains solved problems, answers, help and the active question", () => {
+  const one = lessons.find(({ id }) => id === "algebra-one-step");
+  const two = lessons.find(({ id }) => id === "algebra-two-step");
+  const oldAnswers = [...one.problems.slice(0, 8), ...two.problems.slice(0, 8)].map(({ answer }) => answer);
+  const old = { version: 1, lesson: "algebra-equations", progress: { "algebra-equations": {
+    index: 14, stage: "practice", solved: oldAnswers.map((_, index) => index),
+    answers: Object.fromEntries(oldAnswers.map((answer, index) => [index, answer])),
+    hints: [1, 9], reveals: [3, 11], failedChecks: { 1: 1, 11: 2 },
+  } } };
+  const restored = normalizeProgress(old);
+  assert.equal(restored.lesson, two.id);
+  assert.equal(restored.progress[two.id].index, 6);
+  assert.equal(restored.progress[two.id].stage, "practice");
+  for (const [id, offset] of [[one.id, 0], [two.id, 8]]) {
+    assert.equal(restored.progress[id].solved.length, 8);
+    assert.deepEqual(Object.values(restored.progress[id].answers), oldAnswers.slice(offset, offset + 8));
+    assert.deepEqual(restored.progress[id].hints, [1]);
+    assert.deepEqual(restored.progress[id].reveals, [3]);
+  }
+  assert.equal(restored.progress[one.id].failedChecks[1], 1);
+  assert.equal(restored.progress[two.id].failedChecks[3], 2);
+  assert.deepEqual(normalizeProgress(restored), restored);
+  assert.deepEqual(importProgressCode(exportProgressCode(restored)), restored);
+});
+
+test("hash routes identify lessons, topics, activities and views on GitHub Pages", () => {
+  for (const lesson of lessons) {
+    const route = readRoute(`#/lessons/${lesson.id}`);
+    assert.equal(route.lesson, lesson.id);
+    assert.equal(route.topic, lesson.topic);
+    assert.equal(routeFor(route), `#/lessons/${lesson.id}`);
+  }
+  assert.deepEqual(readRoute("#/topics/integers"), { view: "lessons", topic: "integers", lesson: null });
+  assert.equal(readRoute("#/settings").view, "settings");
+  assert.equal(readRoute("#/activities/pemdas/quiz").mode, "quiz");
+  assert.equal(readRoute("#/activities/algebra/quiz").topic, "all");
+  assert.equal(readRoute("#/lessons/algebra-equations").lesson, "algebra-one-step");
+  assert.equal(readRoute("#/missing").topic, "all");
+});
+
 test("every rendered worked-equation line is mathematically equivalent", () => {
   function checkEquality(equation, solution) {
     const [left, right] = equation.split("=");

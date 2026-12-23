@@ -1,5 +1,5 @@
 import {
-  math,
+  math as renderMath,
   calculate,
   pretty,
   escapeHTML as esc,
@@ -11,6 +11,7 @@ import { adminUid, createPracticeTracker } from "./practice-stats.js";
 import { createPresenceReporter } from "./practice-presence.js";
 import { decimalExample } from "./decimal-examples.js";
 import { algebraSliders, algebraVisual, substitute } from "./algebra-view.js";
+import { routeFor, readRoute } from "./routes.js";
 import {
   activityIsOver,
   activityQuestion,
@@ -87,6 +88,12 @@ const button = (label, action, cls = "btn", extra = "") =>
   `<button class="${cls}" data-action="${action}" ${extra}>${label}</button>`;
 const STORE = "numi.progress.v1";
 const expandedTopics = new Set();
+let applyingRoute = false;
+let replaceNextRoute = true;
+function math(expression, options = {}) {
+  const algebra = state.view === "lessons" && lessons.find(({ id }) => id === state.lesson)?.topic === "algebra";
+  return renderMath(expression, algebra ? { algebra: true, ...options } : options);
+}
 function readState() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE));
@@ -305,6 +312,8 @@ function home() {
       "",
     )}</div></div><div class="lab-teaser"><span class="teaser-icon">${icon("lab")}</span><h3>Visual tools</h3><p>Number lines, signed counters, fraction bars, and a calculator.</p>${button("Explore the visual lab " + icon("arrow"), "view:lab", "text-button")}</div></aside></div>${comingSoon()}<footer><span class="footer-brand">numi.</span><span>Built for curious minds. At every starting point.</span><span>${icon("check")} Your pace. Your progress.</span></footer>`;
 }
+const lessonLink = (label, action, cls) =>
+  `<a href="#/lessons/${action.slice(7)}" class="${cls}" data-action="${action}">${label}</a>`;
 function topicCard(t) {
   const {
     moduleLessons: ls,
@@ -319,12 +328,12 @@ function topicCard(t) {
     : quizRemaining
       ? "Quiz remaining"
       : `${solved}/${total} solved`;
-  const expanded = expandedTopics.has(t.id),
+  const expanded = state.topic !== "all" || expandedTopics.has(t.id),
     visible = expanded ? ls : ls.slice(0, 3);
   return `<article class="topic-card ${t.color}"><div class="topic-top"><span class="topic-icon">${icon(t.icon)}</span><span class="topic-tag">${t.tag}</span></div><h3>${t.title}</h3><p>${t.description}</p><div class="lesson-links" id="lessons-${t.id}" data-expanded="${expanded}">${visible
     .map((l, i) => {
       const p = getProgress(l.id);
-      return button(
+      return lessonLink(
         `<span class="lesson-number ${p.solved.length === l.problems.length ? "done" : ""}">${p.solved.length === l.problems.length ? "✓" : String(i + 1).padStart(2, "0")}</span><span><strong>${l.title}</strong><small>${l.minutes} min <span>·</span> ${l.problems.length} problems${p.solved.length ? " · " + p.solved.length + "/" + l.problems.length : ""}</small></span>${icon("chevron")}`,
         `lesson:${l.id}`,
         "lesson-link",
@@ -332,7 +341,7 @@ function topicCard(t) {
     })
     .join(
       "",
-    )}${ls.length > 3 ? button((expanded ? "Show fewer lessons" : `Show all ${ls.length} lessons`) + icon("chevron"), `toggle-topic:${t.id}`, "text-button lesson-list-toggle", `aria-expanded="${expanded}" aria-controls="lessons-${t.id}"`) : ""}${t.quizPassKey ? quizLessonLink(t.id, quizPassed) : ""}</div>${activityLinks(t.id, state.activityScores)}<div class="card-bottom"><span>${ls.length} guided lessons${t.quizPassKey ? " + quiz" : ""}</span><span>${status} ${complete ? icon("check") : icon("leaf")}</span></div></article>`;
+    )}${state.topic === "all" && ls.length > 3 ? button((expanded ? "Show fewer lessons" : `Show all ${ls.length} lessons`) + icon("chevron"), `toggle-topic:${t.id}`, "text-button lesson-list-toggle", `aria-expanded="${expanded}" aria-controls="lessons-${t.id}"`) : ""}${t.quizPassKey ? quizLessonLink(t.id, quizPassed) : ""}</div>${activityLinks(t.id, state.activityScores)}<div class="card-bottom"><span>${ls.length} guided lessons${t.quizPassKey ? " + quiz" : ""}</span><span>${status} ${complete ? icon("check") : icon("leaf")}</span></div></article>`;
 }
 function comingSoon() {
   return `<section class="coming-soon"><div class="section-heading"><div><span class="eyebrow muted">GROW FROM HERE</span><h2>More to look forward to</h2><p>A strong foundation opens up a whole new world.</p></div><span class="badge">${icon("lock")} To be added</span></div><div class="future-grid">${upcoming.map((group, i) => `<article class="future-card"><div class="future-number">0${i + 2}</div><div><h3>${group.title}</h3><p>${i ? "From your first variable to the coordinate plane." : "Connect everyday questions to everyday math."}</p><details><summary>See ${group.items.length} upcoming topics ${icon("chevron")}</summary><ul>${group.items.map(([name, desc]) => `<li><strong>${name}</strong><span>${desc}</span></li>`).join("")}</ul></details></div></article>`).join("")}</div></section>`;
@@ -643,6 +652,13 @@ function calculatorTool() {
 }
 
 function render() {
+  if (window.history && window.location && !applyingRoute) {
+    const route = routeFor(state);
+    if (window.location.hash !== route) {
+      window.history[replaceNextRoute ? "replaceState" : "pushState"](null, "", route);
+    }
+    replaceNextRoute = false;
+  }
   applyAppearance(appearance);
   const activity = state.activity;
   const topic = topics.find((topic) => topic.id === activity?.topic);
@@ -944,8 +960,14 @@ document.addEventListener("pointerdown", (e) => {
     e.preventDefault();
 });
 document.addEventListener("click", (e) => {
+  if (e.target.closest("a.skip")) {
+    e.preventDefault();
+    document.querySelector("#main")?.focus();
+    return;
+  }
   const el = e.target.closest("[data-action]");
   if (!el || el.disabled) return;
+  if (el.tagName === "A" && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button > 0)) return;
   const [action, ...rest] = el.dataset.action.split(":"),
     value = rest.join(":");
   if (deleteProgressBusy) return;
@@ -1213,7 +1235,7 @@ document.addEventListener("input", (e) => {
     state.algebraInputs[key] = { ...problem.variables, ...state.algebraInputs[key], [input.dataset.variable]: Number(input.value) };
     const panel = input.closest(".algebra-interactive");
     panel.querySelector(`[data-variable-output="${input.dataset.variable}"]`).textContent = input.value;
-    panel.querySelector(".algebra-substitution").innerHTML = math(substitute(problem.expr, state.algebraInputs[key]));
+    panel.querySelector(".algebra-substitution").innerHTML = math(substitute(problem.expr, state.algebraInputs[key]), { algebra: true });
     save();
     return;
   }
@@ -1322,11 +1344,40 @@ document.addEventListener("change", async (e) => {
     }
   }
 });
+function applyLocation({ draw = true } = {}) {
+  const route = readRoute(window.location?.hash);
+  if (!route) return;
+  if (route.view === "admin" && draw && isAdmin()) {
+    showAdmin();
+    return;
+  }
+  const current = state.activity;
+  const mode = route.mode;
+  const sameActivity = mode && current?.topic === route.topic && current.mode.replace("-setup", "") === mode;
+  if (!sameActivity) tracker.clock?.leaveActivity();
+  if (state.view === "admin" && route.view !== "admin") dashboard?.stopPresence();
+  state.view = route.view === "admin" && !isAdmin() ? "lessons" : route.view;
+  if (route.topic) state.topic = route.topic;
+  if (Object.hasOwn(route, "lesson")) state.lesson = route.lesson;
+  if (mode) {
+    state.activity = sameActivity ? current : mode === "quiz" ? { mode: "quiz-setup", topic: route.topic } : startActivity(mode, route.topic);
+  } else delete state.activity;
+  if (state.lesson) tool = lessons.find(({ id }) => id === state.lesson)?.tool || tool;
+  feedback = null;
+  if (!draw) return;
+  if (overlay) closeTools();
+  applyingRoute = true;
+  try { render(); } finally { applyingRoute = false; }
+  if (window.history && window.location.hash !== routeFor(state)) window.history.replaceState(null, "", routeFor(state));
+  window.scrollTo({ top: 0 });
+}
+
 accounts = createAccountManager({
   getState: () => state,
   replaceState: (value, accountChanged = false) => {
     state = value;
     restoreFixedQuiz(state);
+    applyLocation({ draw: false });
     if (quizLocked() && overlay) closeTools();
     feedback = null;
     if (accountChanged) {
@@ -1354,7 +1405,10 @@ accounts = createAccountManager({
     storageFailed = true;
   },
 });
+applyLocation({ draw: false });
 render();
+window.addEventListener("popstate", () => applyLocation());
+window.addEventListener("hashchange", () => applyLocation());
 if (
   window.location?.protocol === "https:" ||
   window.location?.protocol === "http:"

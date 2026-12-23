@@ -84,9 +84,9 @@ test("prime products only contain prime factors", () => {
   assert.equal(isPrimeProduct("2+3"), false);
 });
 test("expanded curriculum has complete lessons and valid problems", () => {
-  const lessonCounts = { fractions: 7, integers: 6, pemdas: 3, factors: 2, decimals: 4, algebra: 3 };
+  const lessonCounts = { fractions: 7, integers: 6, pemdas: 3, factors: 2, decimals: 4, algebra: 5 };
   const orderPracticeCounts = { "pemdas-1": 16, "pemdas-2": 24, "pemdas-3": 24 };
-  assert.equal(lessons.length, 25);
+  assert.equal(lessons.length, 27);
   assert.equal(new Set(lessons.map((l) => l.id)).size, lessons.length);
   for (const topic of topics)
     assert.equal(
@@ -104,7 +104,7 @@ test("expanded curriculum has complete lessons and valid problems", () => {
             ? 24
             : lesson.topic === "fractions"
               ? 12
-              : (orderPracticeCounts[lesson.id] ?? (lesson.topic === "algebra" ? 16 : lesson.topic === "decimals" ? (lesson.id === "decimals-multiply" ? 6 : 12) : 8)),
+              : (orderPracticeCounts[lesson.id] ?? (lesson.topic === "algebra" ? (lesson.problems[0].type === "equation" ? 12 : 16) : lesson.topic === "decimals" ? (lesson.id === "decimals-multiply" ? 6 : 12) : 8)),
     );
     assert.ok(lesson.example.steps.length >= 3);
     assert.ok(lesson.rule);
@@ -138,6 +138,9 @@ test("beginner algebra renders variables and grades combined terms without sampl
   assert.equal(calculate("2(x+3)", { x: -1 }), 4);
   assert.match(math("2x+3=11"), /<mi>x<\/mi>/);
   assert.match(math("x/4=-3"), /<mfrac>/);
+  assert.doesNotMatch(math("6*x+2(x+1)"), /×/);
+  assert.doesNotMatch(math("6*4", { algebra: true }), /×/);
+  assert.match(math("6*4"), /×/);
   const problem = { type: "algebra", answer: "5x-4" };
   for (const input of ["5x-4", "-4+5*x"]) assert.equal(checkAnswer(input, problem).correct, true, input);
   for (const input of ["3x+2x-4", "5x+4", "5y-4", "5x-4+x*(x-1)", "alert(1)", ""]) assert.equal(checkAnswer(input, problem).correct, false, input);

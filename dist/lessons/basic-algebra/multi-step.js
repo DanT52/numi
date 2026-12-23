@@ -1,0 +1,26 @@
+export default {
+  id: "algebra-multi-step", topic: "algebra", title: "Harder two-step & multi-step equations",
+  subtitle: "Work with larger numbers, decimals, and equations that need simplifying.", minutes: 30, tool: "calculator",
+  rule: "First expand parentheses and combine like terms when needed. Then undo the operations around x, doing the same thing to both sides. Write one change per line and check your answer in the original equation.",
+  example: { expr: "3(x-2)+5=20", answer: "7", steps: [
+    { text: "Distribute 3 to both terms inside the parentheses.", lines: [["3(x-2)+5=20"], ["3x-6+5=20"]] },
+    { text: "Combine the constants on the left. Negative six plus five is negative one.", lines: [["3x-1=20"]], algebraVisual: { kind: "balance", left: "3x-1", right: "20" } },
+    { text: "Add one to both sides.", lines: [["3x-1+1=20+1"], ["3x=21"]] },
+    { text: "Divide both sides by three to leave one x.", lines: [["3x/3=21/3"], ["x=7"]], algebraVisual: { kind: "balance", left: "x", right: "7" } },
+    { text: "Check seven in the original expression.", lines: [["3*(7-2)+5", "20"]] },
+  ] },
+  problems: [
+    ["8x+17=-47", "-8", "Subtract 17, then divide by 8.", "8x = −64, so x = −8. Check 8(−8) + 17 = −47."],
+    ["-7x+18=-59", "11", "Subtract 18, then divide by −7.", "−7x = −77, so x = 11. Check −7(11) + 18 = −59."],
+    ["12x-35=109", "12", "Add 35, then divide by 12.", "12x = 144, so x = 12. Check 12(12) − 35 = 109."],
+    ["-9x-14=67", "-9", "Add 14, then divide by −9.", "−9x = 81, so x = −9. Check −9(−9) − 14 = 67."],
+    ["2.5x+4=21.5", "7", "Subtract 4 before dividing by the decimal coefficient.", "2.5x = 17.5, so x = 17.5 ÷ 2.5 = 7. Check 2.5(7) + 4 = 21.5."],
+    ["x/(-6)+11=3", "48", "Subtract 11, then multiply both sides by −6.", "x ÷ (−6) = −8. Then x = (−8)(−6) = 48. Check 48 ÷ (−6) + 11 = 3."],
+    ["x/4-7=-12", "-20", "Add 7, then multiply both sides by 4.", "x ÷ 4 = −5, so x = −20. Check −20 ÷ 4 − 7 = −12."],
+    ["15-4x=51", "-9", "Subtract 15 from both sides. The coefficient is −4.", "−4x = 36, so x = −9. Check 15 − 4(−9) = 51."],
+    ["3(x-2)+5=20", "7", "Expand, combine the constants, then isolate x.", "3x − 6 + 5 = 20 becomes 3x − 1 = 20. Add 1 to get 3x = 21, then divide by 3 to get x = 7."],
+    ["2(x+5)-3x=4", "6", "Expand the group, then combine the x terms.", "2x + 10 − 3x = 4 becomes −x + 10 = 4. Subtract 10 to get −x = −6, then divide by −1 to get x = 6."],
+    ["(3x+6)/4=9", "10", "Multiply both sides by 4 before undoing the addition and multiplication inside the numerator.", "3x + 6 = 36. Subtract 6 to get 3x = 30, then divide by 3 to get x = 10."],
+    ["5(x-1)-2(x+3)=10", "7", "Distribute both factors, including the negative sign on −2.", "5x − 5 − 2x − 6 = 10 becomes 3x − 11 = 10. Add 11 to get 3x = 21, then divide by 3 to get x = 7."],
+  ].map(([expr, answer, hint, solution]) => ({ expr, answer, hint, solution, type: "equation", prompt: "Solve for x. Enter the value of x." })),
+};

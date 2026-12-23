@@ -81,6 +81,8 @@ test("algebra lessons keep slider exploration, grade expressions, and complete w
   mount();
   await import("../dist/app.js?basic-algebra");
   click("filter:algebra");
+  assert.equal(document.querySelectorAll("#lessons-algebra .lesson-link").length, 5);
+  assert.equal(document.querySelector('[data-action="toggle-topic:algebra"]'), null);
   assert.equal(document.querySelectorAll('[data-action^="activity-"]').length, 0);
   click("lesson:algebra-evaluate");
   click("begin-practice");
@@ -101,10 +103,10 @@ test("algebra lessons keep slider exploration, grade expressions, and complete w
   for (const lesson of lessons.filter(({ topic }) => topic === "algebra")) {
     click(`lesson:${lesson.id}`);
     if (lesson.id === "algebra-like-terms") assert.ok(document.querySelector(".algebra-tile"));
-    if (lesson.id === "algebra-equations") assert.ok(document.querySelector(".algebra-balance"));
+    if (lesson.problems[0].type === "equation") assert.ok(document.querySelector(".algebra-balance"));
     if (document.querySelector('[data-action="begin-practice"]')) click("begin-practice");
-    assert.equal(document.querySelectorAll(".question-dot").length, 16);
-    for (let i = 0; i < 16; i++) {
+    assert.equal(document.querySelectorAll(".question-dot").length, lesson.problems.length);
+    for (let i = 0; i < lesson.problems.length; i++) {
       click(`question:${i}`);
       type("#answer", lesson.problems[i].answer);
       submit("#answer-form");
@@ -113,6 +115,11 @@ test("algebra lessons keep slider exploration, grade expressions, and complete w
     click("all-lessons");
   }
   assert.match(document.querySelector("#lessons-algebra").closest(".topic-card").textContent, /Module complete/);
+  click("filter:integers");
+  assert.equal(document.querySelectorAll("#lessons-integers .lesson-link:not(.quiz-lesson-link)").length, 6);
+  assert.equal(document.querySelector('[data-action="toggle-topic:integers"]'), null);
+  click("filter:all");
+  assert.equal(document.querySelectorAll("#lessons-integers .lesson-link:not(.quiz-lesson-link)").length, 3);
 });
 
 test("decimals has visual lessons, a complete review pool, and balanced single-attempt quizzes", async () => {
@@ -378,6 +385,7 @@ test("lesson, persistence, visual tools, and calculator user flows", async (t) =
     click("toggle-topic:fractions");
     click("toggle-topic:integers");
     click("toggle-topic:decimals");
+    click("toggle-topic:algebra");
     assert.equal(
       document.querySelectorAll('[data-action^="lesson:"]').length,
       lessons.length,
@@ -396,6 +404,7 @@ test("lesson, persistence, visual tools, and calculator user flows", async (t) =
     click("toggle-topic:fractions");
     click("toggle-topic:integers");
     click("toggle-topic:decimals");
+    click("toggle-topic:algebra");
     assert.equal(
       document.querySelectorAll("#lessons-fractions .lesson-link").length,
       3,

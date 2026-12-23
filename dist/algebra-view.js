@@ -9,7 +9,7 @@ export function algebraSliders(problem, key, saved = {}) {
   return `<section class="algebra-interactive" aria-label="Explore substitution">
     <p>Your answer should use ${Object.entries(problem.variables).map(([name, value]) => `${name} = ${value}`).join(" and ")}. Move the sliders to explore other values.</p>
     ${Object.entries(values).map(([name, value]) => `<label class="algebra-slider"><span>${name} <output data-variable-output="${name}">${value}</output></span><input type="range" min="-6" max="6" step="1" value="${value}" data-algebra-key="${esc(key)}" data-variable="${name}" aria-label="Explore values of ${name}"></label>`).join("")}
-    <div class="algebra-substitution" aria-label="Substituted expression">${math(substitute(problem.expr, values))}</div>
+    <div class="algebra-substitution" aria-label="Substituted expression">${math(substitute(problem.expr, values), { algebra: true })}</div>
     <button type="button" class="text-button" data-action="reset-algebra-values">Use the question’s values</button>
   </section>`;
 }

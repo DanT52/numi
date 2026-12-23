@@ -1,5 +1,7 @@
 import evaluating from "./evaluating.js";
 import likeTerms from "./like-terms.js";
-import equations from "./equations.js";
+import oneStep from "./one-step.js";
+import twoStep from "./two-step.js";
+import multiStep from "./multi-step.js";
 
-export default [evaluating, likeTerms, equations];
+export default [evaluating, likeTerms, oneStep, twoStep, multiStep];
