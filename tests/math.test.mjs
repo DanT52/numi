@@ -104,7 +104,7 @@ test("expanded curriculum has complete lessons and valid problems", () => {
             ? 24
             : lesson.topic === "fractions"
               ? 12
-              : (orderPracticeCounts[lesson.id] ?? (lesson.topic === "algebra" ? (lesson.problems[0].type === "equation" ? 12 : 16) : lesson.topic === "decimals" ? (lesson.id === "decimals-multiply" ? 6 : 12) : 8)),
+              : (orderPracticeCounts[lesson.id] ?? (lesson.topic === "algebra" ? (lesson.id === "algebra-one-step" ? 24 : lesson.problems[0].type === "equation" ? 12 : 16) : lesson.topic === "decimals" ? (lesson.id === "decimals-multiply" ? 6 : 12) : 8)),
     );
     assert.ok(lesson.example.steps.length >= 3);
     assert.ok(lesson.rule);

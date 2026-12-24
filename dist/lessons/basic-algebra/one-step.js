@@ -1,6 +1,6 @@
 export default {
   id: "algebra-one-step", topic: "algebra", title: "One-step equations",
-  subtitle: "Undo one operation to find the value of x.", minutes: 20, tool: "calculator",
+  subtitle: "Undo one operation to find the value of x.", minutes: 35, tool: "calculator",
   rule: "Keep the equation balanced by doing the same thing to both sides. Undo addition with subtraction, subtraction with addition, multiplication with division, and division with multiplication.",
   example: { expr: "x+5=12", answer: "7", steps: [
     { text: "An unknown x block and five units balance twelve units.", lines: [["x+5=12"]], algebraVisual: { kind: "balance", left: "x+5", right: "12" } },
@@ -25,5 +25,17 @@ export default {
     ["x-8=-13", "-5", "Add 8 to both sides.", "x = −13 + 8 = −5. Check −5 − 8 = −13."],
     ["-4x=-28", "7", "Divide both sides by −4.", "x = −28 ÷ (−4) = 7. Check −4(7) = −28."],
     ["x/6=0.5", "3", "Multiply both sides by 6.", "x = 0.5(6) = 3. Check 3 ÷ 6 = 0.5."],
+    ["x+14=-3", "-17", "Subtract 14 from both sides.", "x = −3 − 14 = −17. Check −17 + 14 = −3."],
+    ["x+2.5=7.25", "4.75", "Subtract 2.5 from both sides. Align the decimal points.", "x = 7.25 − 2.50 = 4.75. Check 4.75 + 2.5 = 7.25."],
+    ["x+(-8)=-15", "-7", "Undo adding −8 by adding 8 to both sides.", "x = −15 + 8 = −7. Check −7 + (−8) = −15."],
+    ["x-12=-4", "8", "Add 12 to both sides.", "x = −4 + 12 = 8. Check 8 − 12 = −4."],
+    ["x-(-6)=-9", "-15", "Subtracting −6 is adding 6. Subtract 6 from both sides.", "x + 6 = −9, so x = −9 − 6 = −15. Check −15 − (−6) = −9."],
+    ["x-0.75=-2", "-1.25", "Add 0.75 to both sides.", "x = −2.00 + 0.75 = −1.25. Check −1.25 − 0.75 = −2."],
+    ["5x=-45", "-9", "Divide both sides by 5.", "x = −45 ÷ 5 = −9. Check 5(−9) = −45."],
+    ["-6x=-54", "9", "Divide both sides by −6. Matching signs give a positive quotient.", "x = −54 ÷ (−6) = 9. Check −6(9) = −54."],
+    ["0.5x=3.5", "7", "Divide both sides by 0.5.", "x = 3.5 ÷ 0.5 = 7. Check 0.5(7) = 3.5."],
+    ["x/8=-4", "-32", "Multiply both sides by 8.", "x = −4(8) = −32. Check −32 ÷ 8 = −4."],
+    ["x/(-3)=-7", "21", "Multiply both sides by −3. The two negative factors give a positive result.", "x = (−7)(−3) = 21. Check 21 ÷ (−3) = −7."],
+    ["x/2.5=-4", "-10", "Multiply both sides by 2.5.", "x = −4(2.5) = −10. Check −10 ÷ 2.5 = −4."],
   ].map(([expr, answer, hint, solution]) => ({ expr, answer, hint, solution, type: "equation", prompt: "Solve for x. Enter the value of x." })),
 };
