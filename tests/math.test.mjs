@@ -104,7 +104,7 @@ test("expanded curriculum has complete lessons and valid problems", () => {
             ? 24
             : lesson.topic === "fractions"
               ? 12
-              : (orderPracticeCounts[lesson.id] ?? (lesson.topic === "algebra" ? (lesson.id === "algebra-one-step" ? 24 : lesson.problems[0].type === "equation" ? 12 : 16) : lesson.topic === "decimals" ? (lesson.id === "decimals-multiply" ? 6 : 12) : 8)),
+              : (orderPracticeCounts[lesson.id] ?? (lesson.topic === "algebra" ? (["algebra-one-step", "algebra-two-step"].includes(lesson.id) ? 24 : lesson.problems[0].type === "equation" ? 12 : 16) : lesson.topic === "decimals" ? (lesson.id === "decimals-multiply" ? 6 : 12) : 8)),
     );
     assert.ok(lesson.example.steps.length >= 3);
     assert.ok(lesson.rule);
@@ -128,7 +128,7 @@ test("arithmetic lesson answers agree with an independently evaluated expression
         for (const key of new Set([...Object.keys(source), ...Object.keys(answer)])) assert.equal(source[key] || 0, answer[key] || 0, p.expr);
       } else if (p.type === "equation") {
         const [left, right] = p.expr.split("=");
-        assert.equal(calculate(left, { x: calculate(p.answer) }), calculate(right), p.expr);
+        assert.ok(Math.abs(calculate(left, { x: calculate(p.answer) }) - calculate(right)) < 1e-10, p.expr);
       } else assert.ok(Math.abs(calculate(p.expr, p.variables) - calculate(p.answer)) < 1e-10, lesson.id + ": " + p.expr);
     }
 });

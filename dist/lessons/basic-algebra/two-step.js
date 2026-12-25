@@ -1,6 +1,6 @@
 export default {
   id: "algebra-two-step", topic: "algebra", title: "Two-step equations",
-  subtitle: "Undo operations while keeping both sides equal.", minutes: 25, tool: "calculator",
+  subtitle: "Undo operations while keeping both sides equal.", minutes: 40, tool: "calculator",
   rule: "An equation says two sides are equal. Perform the same operation on both sides to keep them equal. Undo addition or subtraction, then undo multiplication or division. Substitute your answer to check it.",
   example: {
     expr: "2x+3=11", answer: "4",
@@ -29,5 +29,17 @@ export default {
     ["7x-9=12", "3", "Add 9 to both sides, then divide by 7.", "7x = 21, so x = 3. Check 7(3) − 9 = 12."],
     ["x/5+4=-2", "-30", "Subtract 4, then multiply both sides by 5.", "x ÷ 5 = −6, so x = −30. Check −30 ÷ 5 + 4 = −2."],
     ["-3x-2=16", "-6", "Add 2, then divide both sides by −3.", "−3x = 18, so x = −6. Check −3(−6) − 2 = 16."],
+    ["6x+5=41", "6", "Subtract 5 from both sides, then divide by 6.", "6x = 36, so x = 6. Check 6(6) + 5 = 41."],
+    ["4x-11=-31", "-5", "Add 11 to both sides before dividing by 4.", "4x = −20, so x = −5. Check 4(−5) − 11 = −31."],
+    ["-5x+9=-26", "7", "Subtract 9, then divide both sides by −5.", "−5x = −35, so x = 7. Check −5(7) + 9 = −26."],
+    ["-4x-7=17", "-6", "Add 7 to both sides, then divide by −4.", "−4x = 24, so x = −6. Check −4(−6) − 7 = 17."],
+    ["x/4+3=-2", "-20", "Subtract 3 from both sides, then multiply by 4.", "x ÷ 4 = −5, so x = −20. Check −20 ÷ 4 + 3 = −2."],
+    ["x/(-3)-5=2", "-21", "Add 5 to both sides, then multiply by −3.", "x ÷ (−3) = 7, so x = −21. Check −21 ÷ (−3) − 5 = 2."],
+    ["9-3x=-6", "5", "Subtract 9 from both sides. Keep the negative coefficient on x.", "−3x = −15, so x = 5. Check 9 − 3(5) = −6."],
+    ["-8+2x=-17", "-4.5", "Add 8 to both sides, then divide by 2.", "2x = −9, so x = −4.5. Check −8 + 2(−4.5) = −17."],
+    ["1.5x+2=11", "6", "Subtract 2, then divide both sides by 1.5.", "1.5x = 9, so x = 9 ÷ 1.5 = 6. Check 1.5(6) + 2 = 11."],
+    ["0.4x-1.2=2.4", "9", "Add 1.2 to both sides, then divide by 0.4.", "0.4x = 3.6, so x = 3.6 ÷ 0.4 = 9. Check 0.4(9) − 1.2 = 2.4."],
+    ["x/2.5+1.5=-2.5", "-10", "Subtract 1.5 from both sides, then multiply by 2.5.", "x ÷ 2.5 = −4, so x = −10. Check −10 ÷ 2.5 + 1.5 = −2.5."],
+    ["7.5-2x=12.5", "-2.5", "Subtract 7.5 from both sides, then divide by −2.", "−2x = 5, so x = −2.5. Check 7.5 − 2(−2.5) = 12.5."],
   ].map(([expr, answer, hint, solution]) => ({ expr, answer, hint, solution, type: "equation", prompt: "Solve for x. Enter the value of x." })),
 };
